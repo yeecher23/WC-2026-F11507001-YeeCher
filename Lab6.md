@@ -354,10 +354,12 @@ grep -nE 'PRACH' \
 The UE may transmit PRACH more than once if the first access attempt is not completed. Record the `frame.slot` and `preambleIndex` of each actual transmission in the log, then identify the final transmission that matches the gNB tracer and RAR:
 
 ```text
-Number of PRACH transmissions in UE log = ______
-Successful-chain PRACH frame.slot = ______
-Successful-chain preambleIndex = ______
+Number of PRACH transmissions in UE log = 187
+Successful-chain PRACH frame.slot = 326.4
+Successful-chain preambleIndex = 37
 ```
+
+<img width="2560" height="1496" alt="image" src="https://github.com/user-attachments/assets/50a4b742-1b2c-4d28-8d9a-33c184bbb6d8" />
 
 In Wireshark, clear the display filter. Press `Cmd + F` or `Ctrl + F`, select `Packet details` and `String`, and search for:
 
@@ -368,15 +370,19 @@ RACH Preamble chosen
 Record:
 
 ```text
-PRACH tracer frame number = ______
-RAPID = ______
-RACH Attempt Number = ______
+PRACH tracer frame number = 65977
+RAPID = 17
+RACH Attempt Number = 0
 ```
+
+<img width="2560" height="1510" alt="image" src="https://github.com/user-attachments/assets/756be782-b81a-4b97-bdb5-d2034713050e" />
 
 Submit one UE log screenshot and one Wireshark screenshot, then briefly answer:
 
 1. Which `preambleIndex` in the UE log matches the `RAPID` in the gNB tracer? What does this comparison indicate?
+- The matching preambleIndex is 17. This shows that the gNB's random access response is for preamble 17
 2. If the UE log contains multiple PRACH transmissions but the gNB tracer shows only one RAPID, can you conclude that the other PRACH transmissions were never sent? Why or why not?
+- No. The UE log records its PRACH transmission attempts, while the RAPID in the gNB tracer identifies the preamble the gNB responded to. The other attempts may have been sent but not detected by the gNB, or their responses may not have been captured in the trace
 
 Scoring: two screenshots, 4 points; six correct fields, 3 points; two reasonable explanations, 3 points.
 
@@ -391,17 +397,21 @@ MAC-NR RAR
 If it is not found, search for `RAPID` and select the packet decoded as `MAC-NR RAR`. Expand the RAR and record:
 
 ```text
-RAR frame number = ______
-RA-RNTI = ______
-RAPID = ______
-Timing Advance = ______
-Temporary C-RNTI = ______
+RAR frame number = 65978
+RA-RNTI = 57
+RAPID = 17
+Timing Advance = 30
+Temporary C-RNTI = 38200
 ```
+
+<img width="2560" height="1502" alt="image" src="https://github.com/user-attachments/assets/cc643b74-cda8-48fa-8939-3b9f1638a364" />
 
 Submit one screenshot with the RAR fields expanded, then briefly answer:
 
 1. Does the RAR `RAPID` match the `preambleIndex` from the successful chain in Step 1? What does this indicate?
+- Yes. It indicates that the gNB detected the preamble the UE sent and responded to it
 2. What is the purpose of the `Temporary C-RNTI` assigned by the gNB in the RAR? In which later RRC message should the same RNTI appear again?
+- It gives the UE a temporary identifier during random access. It should appear in packet's MAC context
 
 Scoring: RAR screenshot, 3 points; five correct fields, 4 points; two reasonable explanations, 3 points.
 
@@ -425,19 +435,22 @@ MAC-NR UL-SCH
 → rrcSetupRequest
 ```
 
+<img width="2560" height="1522" alt="image" src="https://github.com/user-attachments/assets/585d4664-e1e8-4ca7-8c11-3a23a27092f9" />
+
 Submit one screenshot with `RRCSetupRequest` expanded and record:
 
 ```text
-RRCSetupRequest frame number = ______
-Context RNTI = ______
-ue-Identity type = ______
-establishmentCause = ______
+RRCSetupRequest frame number = 67073
+Context RNTI = 5304
+ue-Identity type = randomValue
+establishmentCause = mo-signalling
 ```
 
 Briefly answer below the screenshot:
 
 1. Does the `Context RNTI` match the RAR `Temporary C-RNTI` from Task 3, Step 2? What does this comparison indicate?
-2. Can the RRC connection be considered complete when only `RRCSetupRequest` has been observed? Why or why not?
+- 
+3. Can the RRC connection be considered complete when only `RRCSetupRequest` has been observed? Why or why not?
 
 Scoring: screenshot, 2 points; four correct fields, 1 point; two reasonable explanations, 2 points.
 
