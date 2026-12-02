@@ -208,20 +208,24 @@ Your screenshot must include:
 - The first `Downlink delay` and `Doppler shift SAT->UE`
 - `Initial sync successful` and the PCI
 
+<img width="2560" height="1518" alt="image" src="https://github.com/user-attachments/assets/2d834d48-cac6-4590-90f7-d2c00ed02701" />
+
 Record the values from your log:
 
 ```text
-Satellite orbit height = ______ km
-Configured propagation delay = ______ ms
-Observed downlink delay = ______ ms
-Observed DL Doppler shift = ______ kHz
-PCI = ______
+Satellite orbit height = 600 km
+Configured propagation delay = 20 ms
+Observed downlink delay = 18.885 ms
+Observed DL Doppler shift = 57.34 kHz
+PCI = 0
 ```
 
 Submit the screenshot and briefly answer:
 
 1. What do `propagation delay` and the first `Downlink delay` represent? Why might their values not be exactly the same?
+- Propagation delay is the time taken for the signal to travel and is a configured value at 20ms while the first downlink delay is the travel time of the signal from satellite to UE. It may not be the same because propagation delay is a configured value while the first downlink delay depends on the simulated satellite's position and changes as it moves
 2. Which line proves that the UE successfully found and synchronized with the cell?
+- Initial sync successful, PCI=0
 
 Scoring: complete log screenshot, 3 points; five correct values, 5 points; two reasonable explanations, 7 points.
 
@@ -254,17 +258,23 @@ MAC-NR BCCH PDU
 Submit one screenshot for MIB and one for SIB1, then record:
 
 ```text
-MIB frame number = ______
-MIB transport channel = ______
-SIB1 frame number = ______
-SIB1 transport channel = ______
-SIB1 trackingAreaCode = ______
+MIB frame number = 1
+MIB transport channel = BCH (0)
+SIB1 frame number = 2
+SIB1 transport channel = DL-SCH (4)
+SIB1 trackingAreaCode = 00a000
 ```
+
+<img width="2560" height="1508" alt="image" src="https://github.com/user-attachments/assets/177576a0-0b32-4b06-bee9-493694a55abe" />
+
+<img width="2560" height="1498" alt="image" src="https://github.com/user-attachments/assets/b46780fc-05d4-490e-9256-8ac968677782" />
 
 Briefly answer below the screenshots:
 
 1. Why do MIB and SIB1 appear repeatedly in the PCAP instead of only once?
+- The gNB broadcasts both messages periodically so any UE can read them when it starts listening. If the gNB only broadcasts once, the UE might miss it
 2. Even in an NTN experiment, why must the UE obtain MIB and SIB1 before continuing the access procedure?
+- The satellite link changes how the signal travels, but the UE still needs the cell's basic access settings. The UE uses MIB to find SIB1 then reads SIB1 to learn whether it can access the cell
 
 Scoring: two correctly expanded screenshots, 3 points; five correct fields, 2 points; two reasonable explanations, 3 points.
 
@@ -297,14 +307,16 @@ MAC-NR BCCH PDU
 Your screenshot must show the SIB19 hierarchy and the main fields under `ntn-Config-r17`. Record:
 
 ```text
-SIB19 frame number = ______
-Transport channel = ______
-ntn-UlSyncValidityDuration-r17 = ______
-cellSpecificKoffset-r17 = ______
-ta-Common-r17 = ______
-ta-CommonDrift-r17 = ______
-ephemerisInfo-r17 type = ______
+SIB19 frame number = 18
+Transport channel = DL-SCH (4)
+ntn-UlSyncValidityDuration-r17 = s5
+cellSpecificKoffset-r17 = 40
+ta-Common-r17 = 4627000
+ta-CommonDrift-r17 = -230000
+ephemerisInfo-r17 type = positionVelocity-r17
 ```
+
+<img width="2560" height="1512" alt="image" src="https://github.com/user-attachments/assets/d1fc567a-bbb0-483e-ab23-aea81992ba8e" />
 
 Next, confirm from the UE log that the UE received SIB19 and calculated NTN compensation:
 
@@ -315,12 +327,16 @@ grep -n -m1 'Found SIB19' \
 grep -n -m1 'timing_advance_ntn:' \
   lab6-artifacts/Lab6-NTN-ue.log | fold -w 110
 ```
+<img width="2540" height="1496" alt="image" src="https://github.com/user-attachments/assets/5271d61c-ebe9-4b6e-b2ac-19feaf06f4f2" />
 
 Submit one Wireshark screenshot and one UE log screenshot, then briefly answer:
 
 1. Compared with MIB and SIB1, what additional type of information does SIB19 provide?
+- It provides the sync validity duration, timing, drift, satellite position and velocity
 2. Why does an NTN UE need timing/drift and satellite position/velocity information?
+- To know the satellite's position and how long the signal takes to be sent. The signal travel time and Doppler shift change. The UE uses this information to adjust when it transmits and what frequency it transmits at, so its uplink arrives at the expected time and frequency.
 3. Does Wireshark's `cellSpecificKoffset-r17` correspond to `k_offset` in the UE log? What does this comparison prove?
+- Yes. It shows that the UE decoded the scheduling offset broadcast in SIB19 and used the same value
 
 Scoring: SIB19 Wireshark screenshot, 2 points; UE log screenshot, 2 points; seven correct fields, 4 points; three reasonable explanations, 4 points.
 
