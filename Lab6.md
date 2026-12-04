@@ -397,14 +397,14 @@ MAC-NR RAR
 If it is not found, search for `RAPID` and select the packet decoded as `MAC-NR RAR`. Expand the RAR and record:
 
 ```text
-RAR frame number = 65978
-RA-RNTI = 57
-RAPID = 17
-Timing Advance = 30
-Temporary C-RNTI = 38200
+RAR frame number = 82730
+RA-RNTI = 65
+RAPID = 37
+Timing Advance = 0
+Temporary C-RNTI = 41031
 ```
 
-<img width="2560" height="1502" alt="image" src="https://github.com/user-attachments/assets/cc643b74-cda8-48fa-8939-3b9f1638a364" />
+<img width="2560" height="1508" alt="image" src="https://github.com/user-attachments/assets/2f840c9f-29c6-45d9-837b-dbc258e66323" />
 
 Submit one screenshot with the RAR fields expanded, then briefly answer:
 
@@ -435,13 +435,13 @@ MAC-NR UL-SCH
 → rrcSetupRequest
 ```
 
-<img width="2560" height="1522" alt="image" src="https://github.com/user-attachments/assets/585d4664-e1e8-4ca7-8c11-3a23a27092f9" />
+<img width="2560" height="1506" alt="image" src="https://github.com/user-attachments/assets/1c2fee97-b510-4c21-bf92-7fe084284095" />
 
 Submit one screenshot with `RRCSetupRequest` expanded and record:
 
 ```text
-RRCSetupRequest frame number = 67073
-Context RNTI = 5304
+RRCSetupRequest frame number = 82737
+Context RNTI = 41031
 ue-Identity type = randomValue
 establishmentCause = mo-signalling
 ```
@@ -449,8 +449,9 @@ establishmentCause = mo-signalling
 Briefly answer below the screenshot:
 
 1. Does the `Context RNTI` match the RAR `Temporary C-RNTI` from Task 3, Step 2? What does this comparison indicate?
-- 
-3. Can the RRC connection be considered complete when only `RRCSetupRequest` has been observed? Why or why not?
+- Yes. It shows that the gNB can link request to that random access attempt from the UE. 
+2. Can the RRC connection be considered complete when only `RRCSetupRequest` has been observed? Why or why not?
+- No. UE only asked for a connection through rrcsetuprequest but gNB has not confirmed that the setup is complete.
 
 Scoring: screenshot, 2 points; four correct fields, 1 point; two reasonable explanations, 2 points.
 
@@ -476,17 +477,21 @@ MAC-NR DL-SCH
 Your screenshot must show `Contention Resolution`, `Context RNTI`, `rrc-TransactionIdentifier`, and `srb-ToAddModList`. Record:
 
 ```text
-RRCSetup frame number = ______
-Context RNTI = ______
-rrc-TransactionIdentifier = ______
-Contention Resolution present = Yes / No
-SRB identity = ______
+RRCSetup frame number = 82738
+Context RNTI = 41031
+rrc-TransactionIdentifier = 1
+Contention Resolution present = Yes
+SRB identity = 1
 ```
+
+<img width="2560" height="1498" alt="image" src="https://github.com/user-attachments/assets/60a2def7-4d22-4db0-a238-f768cc7a98ba" />
 
 Briefly answer below the screenshot:
 
 1. Is this message sent from the UE to the gNB or from the gNB to the UE? What role does it play in the four-step Random Access/RRC Setup procedure?
+- It is from gNB to UE. It is Msg4 of the 4 step procedure and where gNB attempts to setup the RRC connection with the UE
 2. `Contention Resolution` and `RRCSetup` appear in the same downlink message, which also contains SRB1 and `masterCellGroup`. What is the gNB completing or configuring here?
+- The gNB completes contention resolution by confirming which UE's Msg3 it accepted. In the same downlink transmission, RRCSetup configures SRB1 for further RRC signalling and provides the UE’s radio settings in masterCellGroup
 
 Scoring: screenshot, 2 points; five correct fields, 1 point; two reasonable explanations, 3 points.
 
@@ -510,13 +515,17 @@ MAC-NR UL-SCH
 → rrcSetupComplete
 ```
 
+<img width="2560" height="1496" alt="image" src="https://github.com/user-attachments/assets/e1c90b81-da90-4e35-ad70-aa72aa00daa6" />
+
+<img width="2560" height="1498" alt="image" src="https://github.com/user-attachments/assets/d1aec46f-1ca0-4a73-8eae-83461f37f26c" />
+
 Your screenshot must show `UL-SCH`, `Context RNTI`, the PDCP uplink/SRB1 context, `rrcSetupComplete`, and the transaction ID. Record:
 
 ```text
-RRCSetupComplete frame number = ______
-Context RNTI = ______
-rrc-TransactionIdentifier = ______
-selectedPLMN-Identity = ______
+RRCSetupComplete frame number = 83453
+Context RNTI = 41031
+rrc-TransactionIdentifier = 1
+selectedPLMN-Identity = 1
 ```
 
 Briefly answer below the screenshot:
