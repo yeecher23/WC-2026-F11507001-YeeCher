@@ -545,19 +545,23 @@ grep -nE \
 lab6-artifacts/Lab6-NTN-ue.log
 ```
 
+<img width="2560" height="1506" alt="image" src="https://github.com/user-attachments/assets/7dd27c7b-13ba-4ff0-b64a-9badc27b9faf" />
+
 Submit one UE log screenshot containing all four lines and record their line numbers:
 
 ```text
-4-Step RA procedure succeeded = line ______
-Received NR_RRCSetup = line ______
-State = NR_RRC_CONNECTED = line ______
-Generating RRCSetupComplete = line ______
+4-Step RA procedure succeeded = line 1820
+Received NR_RRCSetup = line 1821
+State = NR_RRC_CONNECTED = line 1823
+Generating RRCSetupComplete = line 1825
 ```
 
 Briefly answer below the screenshot:
 
 1. Why is `4-Step RA procedure succeeded` alone insufficient to prove that RRC Connection Setup is complete?
+- It only shows that random access succeeded, it does not show the UE sending RRC connection successful to the gNB
 2. What does `State = NR_RRC_CONNECTED` prove? Does it also prove that 5GC Registration and PDU Session establishment are complete?
+- It proves that the UE is connected to gNB and they can communicate between each other. It does not prove that 5GC registration and pdu session establishment has been complete yet
 
 Scoring: screenshot, 1 point; four correct line numbers, 1 point; two reasonable explanations, 2 points.
 
@@ -583,6 +587,8 @@ Label every message with the evidence you recorded for it: a UE log line number 
 
 Scoring: correct order, 4 points; correct arrow directions and UE/gNB roles, 3 points; evidence labelled on every message, 3 points.
 
+<img width="948" height="912" alt="image" src="https://github.com/user-attachments/assets/77d53bff-8bf2-4332-bcd4-c1b560bfcbd0" />
+
 ### Step 2: Compare against the terrestrial procedure — 10 points
 
 The chart below is the terrestrial initial access procedure you analyzed in Lab 5, on the band 78 rfsim setup used there. Use it as the reference for this step, together with your own Lab 5 work.
@@ -605,12 +611,12 @@ Place your Lab 6 chart next to this one and complete the table below. For every 
 
 | Item | Lab 5 (terrestrial) | Lab 6 (NTN LEO) | Same or different | Your Lab 6 evidence |
 |---|---|---|---|---|
-| Message sequence and message names | | | | |
-| System information the UE must read | | | | |
-| Timing relationship between Msg2 and Msg3 | | | | |
-| Number of Msg1 transmissions | | | | |
-| Source of the timing advance | | | | |
-| Final RRC state | | | | |
+| Message sequence and message names | PRACH, RAR, RRCsetuprequest, RRCsetup, RRCsetupcomplete | PRACH, RAR, RRCsetuprequest, RRCsetup, RRCsetupcomplete | Same | 	UE log lines 2099, 2105 |
+| System information the UE must read | MIB, SIB1 | MIB, SIB1, SIB19 | Different | UE log line 111 (Found SIB19) |
+| Timing relationship between Msg2 and Msg3 | Msg3 follows uplink grant in RAR | Msg3 still follows but with delay | Different | UE log: RAR at 327.1 (line 2105), Msg3 at 331.9 (line 2107) |
+| Number of Msg1 transmissions | 1 | Multiple | Different |	UE log: 11 placing PRACH |
+| Source of the timing advance | gNB sends timing advance command in Msg2 | UE computes NTN timing | Different | 	UE log: Found SIB19 and computed timing_advance | 
+| Final RRC state | NR_RRC_Connected | NR_RRC_Connected | Same |	UE log line 2111; RRCSetupComplete |
 
 Scoring: six rows completed and correct, 6 points; evidence named for every row, 4 points.
 
@@ -619,7 +625,9 @@ Scoring: six rows completed and correct, 6 points; evidence named for every row,
 Answer briefly below your table:
 
 1. Which rows of your table are differences in the RRC/MAC procedure itself, and which are only differences in parameters, timing, or the radio channel? Justify each answer in one sentence.
+- The only extra step in Lab 6 is reading SIB19; the Msg1 to Msg4 sequence, RRCSetupComplete, and final RRC state are the same. The Msg2-to-Msg3 gap and the timing advance calculation differ because Lab 6 accounts for satellite delay. The extra Msg1 transmissions are retries of the same step.
 2. Both labs end at `RRC_CONNECTED`. Does the state mean the same thing in both? State what it proves and what it does not prove in each case.
+- Yes. In both labs, it shows that the UE has entered the RRC connected state with the gNB, over a terrestrial link in Lab 5 and a simulated satellite link in Lab 6. In neither lab does that state alone prove registration with the 5G core, PDU session establishment.
 
 Scoring: correct separation with justification, 3 points; correct explanation of `RRC_CONNECTED`, 2 points.
 
