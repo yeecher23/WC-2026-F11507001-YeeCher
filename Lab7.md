@@ -266,6 +266,9 @@ ip -br addr show oaitun_ue1
 
 Record the UE IP address. Without this interface, Task 4 cannot be completed.
 
+<img width="1317" height="67" alt="image" src="https://github.com/user-attachments/assets/9aa5991f-4d2d-40d7-bc04-504c071307d3" />
+UE IP address: 10.0.0.2/24
+
 ## 5. Submission Format
 
 For every item, submit the screenshot **and** a short explanation.
@@ -282,10 +285,10 @@ grep -nE 'gNB_ID|mcc =|mnc =|near_ric_ip_addr|sm_dir' ci-scripts/conf_files/gnb.
 Complete the table:
 
 ```text
-gNB_ID (hexadecimal) = ______
-MCC = ______    MNC = ______
-Near-RT RIC IP = ______
-SM library path = ______
+gNB_ID (hexadecimal) = 0xe00
+MCC = 1    MNC = 1
+Near-RT RIC IP = 127.0.0.1
+SM library path = /usr/local/lib/flexric/
 ```
 
 The gNB ID is hexadecimal, but the RIC and xApp print it in decimal. Convert it
@@ -296,11 +299,14 @@ printf '%d\n' 0xVALUE
 ```
 
 ```text
-gNB_ID in decimal = ______
+gNB_ID in decimal = 3584
 ```
+
+<img width="1321" height="195" alt="image" src="https://github.com/user-attachments/assets/a27dd5d2-b4fa-4739-8ff6-8c5d2d6c841d" />
 
 Briefly answer: how do a hexadecimal gNB ID and a decimal RIC Node ID identify
 the same gNB?
+- The hexadecimal gNB ID and decimal RIC Node ID represent the same numerical identifier, just in different number systems. Converting the hexadecimal ID to decimal confirms that both refer to the same gNB
 
 Scoring: completed table, 3 points; conversion command and output, 2 points;
 explanation, 3 points.
@@ -315,10 +321,11 @@ grep -naEi 'E2 NODE|E2 AGENT|E2.?SETUP' lab7-artifacts/gnb.log
 Find and record:
 
 ```text
-E2 Agent initialization: RIC address and port = ______
-Line showing E2 SETUP-REQUEST tx = line ______
-Line showing E2 SETUP RESPONSE rx = line ______
-```
+E2 Agent initialization: RIC address and port = 127.0.0.1, 36421
+Line showing E2 SETUP-REQUEST tx = line 109
+Line showing E2 SETUP RESPONSE rx = line 111
+
+<img width="1320" height="382" alt="image" src="https://github.com/user-attachments/assets/9d7684c8-df02-47ec-ac3b-b64514cf2803" />
 
 Submit one screenshot showing both the `tx` and the `rx` line. Briefly answer:
 from the gNB's point of view, what do `tx` and `rx` mean here?
