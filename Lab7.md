@@ -353,7 +353,7 @@ RAN type reported by the RIC = ngran_gNB
 One accepted RAN Function = ORAN-E2SM-KPM
 ```
 
-![Uploading image.png…]()
+<img width="1318" height="283" alt="image" src="https://github.com/user-attachments/assets/b7237eec-2b41-490a-b898-3c3fc5ad79c1" />
 
 Complete this table:
 
@@ -368,9 +368,10 @@ Briefly answer:
 
 1. Does the Node ID in the RIC log match the decimal value you computed in
    Step 1? What does that match prove?
--  
+-  Yes. The node ID is 3584 which matches the hexadecimal 0xE00. The proves that RIC has identified the same gNB that initiated E2 setup procedure
 2. Why is the gNB-side `tx` line alone not sufficient to prove that E2 Setup
    completed?
+- It needs the rx line showing setup response to confirm that the setup is completed
 
 Scoring: screenshot, 2 points; five fields, 2 points; completed table, 2 points;
 two explanations, 3 points.
@@ -401,17 +402,21 @@ Highlight each one.
 Record:
 
 ```text
-Connected E2 nodes = ______
-nb_id reported by the xApp = ______
-Supported RAN Function IDs = ______
+Connected E2 nodes = 1
+nb_id reported by the xApp = 3584
+Supported RAN Function IDs = 2,3.142.143,144,145,146,148
 ```
+
+<img width="1347" height="768" alt="image" src="https://github.com/user-attachments/assets/7c4656ec-5d07-42f0-845d-d5899bcbc13c" />
 
 Briefly answer below the screenshot:
 
 1. Does the xApp `nb_id` match the RIC Node ID from Task 1? Which three places
    does this one configured value now appear in?
+- Yes, the nb_id is 3584 which matches the hexadecimal 0xe00. It appears in gNB configuration, RIC log and xApp configuration log 
 2. The xApp connects to the RIC, not to the gNB. Why? Name the interface at
    each end.
+- The xApp connects to the near RT RIC because RIC acts as the connection in the middle that collects gNB measurements and enables monitoring and control
 
 Scoring: screenshot with four items, 12 points; two explanations, 3 points.
 
@@ -454,9 +459,11 @@ echo "$UE_IP"
 ```
 
 ```text
-External DN IP = ______
-UE IP = ______
+External DN IP = 192.168.70.135
+UE IP = 10.0.0.2
 ```
+
+<img width="1314" height="279" alt="image" src="https://github.com/user-attachments/assets/806e0164-0012-4863-b805-2d1ffe37bf3d" />
 
 > **Both variables exist only in the terminal that set them.** The `iperf3`
 > commands in Section 8.3 must run in that **same terminal** (Terminal E). If
@@ -520,16 +527,19 @@ Find lines equivalent to:
 Record:
 
 ```text
-RAN_FUNC_ID used = ______
-Which Service Model is that ID? = ______
+RAN_FUNC_ID used = 2
+Which Service Model is that ID? = ORAN-E2SM-KPM
 ```
 
 Submit one screenshot containing both lines. Seeing more than one
 request/response pair is normal: the example xApp subscribes to more than one
 report style.
 
+<img width="1039" height="597" alt="image" src="https://github.com/user-attachments/assets/c6f19820-b15a-4ff1-84da-9382a9a6627f" />
+
 Briefly answer: in Task 1 the RIC accepted this RAN Function during E2 Setup.
 What does the subscription here add that E2 Setup did not already prove?
+- E2 setup only proves that the RIC recognises and supports the RAN function. A successful subscription proves that the xApp can request specific measurements from the gNB through the RIC and that the gNB accepts the request to provide those measurements. Actual indication reports confirm that the measurements are being delivered
 
 Scoring: screenshot, 4 points; two fields, 2 points; explanation, 4 points.
 
@@ -538,11 +548,13 @@ Scoring: screenshot, 4 points; two fields, 2 points; explanation, 4 points.
 Find one **UE-level** report containing:
 
 ```text
-KPM ind_msg ...
-UE ID type = ...
-DRB.UEThpDl = ...
-DRB.UEThpUl = ...
+KPM ind_msg latency = 179678261161545 (us)
+UE ID type = gNB
+DRB.UEThpDl = 0.00 [kbps]
+DRB.UEThpUl = 0.00 [kbps]
 ```
+
+<img width="637" height="249" alt="image" src="https://github.com/user-attachments/assets/efecb5a1-7da4-4cb9-a998-0c22dd7884e8" />
 
 The xApp also prints long reports beginning with `CARR.PDSCHMCSDist[...]`.
 Those are cell-level MCS-distribution reports. They are valid KPM data, but do
@@ -553,7 +565,9 @@ Briefly answer:
 
 1. What does the arrival of a KPM Indication prove that a Subscription
    Response alone does not?
+- It proves that the gNB is actually generating and deliverying measurement reports to the xApp through the RIC
 2. Which two KPI values did you pick, and what does each measure?
+- The DRB.UEThpDl which measures the downlink data throughput of the UE. And the DRB.UEThpUI which measures the uplink data throughput of the UE
 
 Scoring: screenshot, 4 points; two explanations, 6 points.
 
@@ -568,12 +582,14 @@ Select one representative UE-level report per condition and complete:
 
 | Condition | `DRB.UEThpDl` | `DRB.UEThpUl` | `RRU.PrbTotDl` | `RRU.PrbTotUl` | Report number |
 |---|---:|---:|---:|---:|---:|
-| Idle | | | | | |
-| DL (`-R`) | | | | | |
-| UL (no `-R`) | | | | | |
+| Idle | 0 kbps | 0 kbps | 0% | 0% | 2 |
+| DL (`-R`) | 19009.17 | 237.82 | 73 | 13 | 17 |
+| UL (no `-R`) | 200.41 | 18381.34 | 1 | 93 | 57 |
 
 Scoring: completed table with three conditions, 7 points; report numbers
 identified, 3 points.
+
+<img width="1339" height="754" alt="image" src="https://github.com/user-attachments/assets/c61d0deb-72e5-4173-a60c-bc67115763a5" />
 
 ### Step 2: Downlink evidence — 6 points
 
@@ -581,15 +597,24 @@ Submit one screenshot of a UE-level KPM report taken during the DL run, plus
 the matching iperf3 summary. Briefly explain which values show that the
 direction is downlink.
 
+<img width="1333" height="751" alt="image" src="https://github.com/user-attachments/assets/d38ddace-47ab-4186-84d7-3430e873c864" />
+
+- The DRB.UEThpDl has higher value than DRB.UEThpUl
+
 ### Step 3: Uplink evidence — 6 points
 
 Submit one screenshot of a UE-level KPM report taken during the UL run, plus
 the matching iperf3 summary. Briefly explain which values show that the
 direction is uplink.
 
+<img width="1338" height="751" alt="image" src="https://github.com/user-attachments/assets/2f08da5f-ede0-40b8-8e36-26c5fe47a671" />
+
+- The DRB.UEThpUl has higher value than DRB.UEThpDl
+ 
 ### Step 4: Comparison — 3 points
 
 Compare the three rows. State which KPI changed most clearly in each direction.
+- DRB.UEThpDl
 
 Two results are expected and are not errors:
 
@@ -627,16 +652,18 @@ You may draw by hand or use Mermaid, draw.io, or another tool.
 Scoring: correct order, 3 points; correct directions and endpoints, 2 points;
 evidence labelled on every message, 2 points.
 
+<img width="1184" height="996" alt="image" src="https://github.com/user-attachments/assets/3bf026af-7575-47d1-8a4c-57ab4acb817c" />
+
 ### Step 2: Separate capability, data and control — 5 points
 
 Complete this table. Every row needs a specific log line as evidence.
 
 | Claim | True in this lab? | Your evidence |
 |---|---|---|
-| The gNB supports the KPM Service Model | | |
-| The RIC knows this gNB exists | | |
-| An xApp receives KPM measurements from this gNB | | |
-| An xApp changed the gNB scheduler | | |
+| The gNB supports the KPM Service Model | Yes | ric.log line 17: RIC accepts RAN Function ID 2 |
+| The RIC knows this gNB exists | Yes | ric.log line 16: E2 setup request received from Node ID 3584 |
+| An xApp receives KPM measurements from this gNB | Yes | xapp-kpm.log line 206: KPM indication report 17 received, with throughput and PRB measurements in lines 212-215 |
+| An xApp changed the gNB scheduler | No | No RIC control request observed in the provided logs |
 
 ### Step 3: The message that never appeared — 3 points
 
@@ -647,6 +674,7 @@ to show that it did not occur in your run.
 Briefly answer: which log line proves that KPM data reached the xApp, and which
 **absent** event proves that no RAN control took place? Explain why the absence
 of that event is legitimate evidence in this lab.
+- The log line showing the xApp receiving a KPM Indication containing KPI values proves that KPM data reached the xApp. The absence of a RIC CONTROL REQUEST indicates that no RAN control took place. This is legitimate evidence because the KPM xApp is designed only to monitor and collect measurements, not to modify gNB behaviour.
 
 ## 12. Total
 
