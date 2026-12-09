@@ -325,14 +325,18 @@ E2 Agent initialization: RIC address and port = 127.0.0.1, 36421
 Line showing E2 SETUP-REQUEST tx = line 109
 Line showing E2 SETUP RESPONSE rx = line 111
 
-<img width="1320" height="382" alt="image" src="https://github.com/user-attachments/assets/9d7684c8-df02-47ec-ac3b-b64514cf2803" />
-
 Submit one screenshot showing both the `tx` and the `rx` line. Briefly answer:
 from the gNB's point of view, what do `tx` and `rx` mean here?
+```
+
+<img width="1320" height="382" alt="image" src="https://github.com/user-attachments/assets/47606dbd-38a9-4cfa-93a1-cb95aa07bbdf" />
+
+- tx is transmit where the gNB sends a E2 setup request to the near RT RIC to establish connection. rx is receieve where gNB receives E2 setup response from near RT RIC
 
 Scoring: screenshot, 3 points; three fields, 2 points; explanation, 3 points.
 
 ### Step 3: RIC-side evidence and why both sides are needed — 9 points
+<img width="1318" height="283" alt="image" src="https://github.com/user-attachments/assets/7624a5ce-cb6e-48e4-a9fb-fdbebe9a196a" />
 
 ```bash
 cd ~/openairinterface5g
@@ -342,26 +346,29 @@ grep -naEi 'E2[ _-]SETUP[ _-]REQUEST|Accepting RAN function' lab7-artifacts/ric.
 Record:
 
 ```text
-RIC E2 SETUP-REQUEST rx = line ______
-PLMN reported by the RIC = ______
-Node ID reported by the RIC = ______
-RAN type reported by the RIC = ______
-One accepted RAN Function = ______
+RIC E2 SETUP-REQUEST rx = line 16
+PLMN reported by the RIC = 001/01
+Node ID reported by the RIC = 3584
+RAN type reported by the RIC = ngran_gNB
+One accepted RAN Function = ORAN-E2SM-KPM
 ```
+
+![Uploading image.png…]()
 
 Complete this table:
 
 | E2 Setup event | Which log proves it | What it establishes |
 |---|---|---|
-| gNB transmits E2 Setup Request | | |
-| RIC receives E2 Setup Request | | |
-| RIC accepts advertised RAN Function(s) | | |
-| gNB receives E2 Setup Response | | |
+| gNB transmits E2 Setup Request | gNB log: E2 setup-request tx | gNB initiated E2 setup by sending request |
+| RIC receives E2 Setup Request | RIC log: line 16 | RIC received request and identified gNB |
+| RIC accepts advertised RAN Function(s) | RIC log: lines 17-24 | RIC accepted gNB advertised RAN functions |
+| gNB receives E2 Setup Response | gNB log: E2 setup request rx | gNB received RIC response, completed E2 setup |
 
 Briefly answer:
 
 1. Does the Node ID in the RIC log match the decimal value you computed in
    Step 1? What does that match prove?
+-  
 2. Why is the gNB-side `tx` line alone not sufficient to prove that E2 Setup
    completed?
 
