@@ -240,6 +240,8 @@ ip -br addr show oaitun_ue1
 
 Record the UE IP address; you will need it later.
 
+- 10.0.0.2/24
+
 ## 5. Submission Format
 
 Every question requires screenshots **and** a brief explanation.
@@ -269,14 +271,18 @@ channelmod show current
 Record:
 
 ```text
-Model index in use by the gNB (port 9090, owner = rfsimulator) = ______
-Model name = ______
-Current noise_power_dB = ______
+Model index in use by the gNB (port 9090, owner = rfsimulator) = 1
+Model name = rfsimu_channel_ue0
+Current noise_power_dB = -60dB
 
-Model index in use by the UE (port 9091, owner = rfsimulator) = ______
-Model name = ______
-Current noise_power_dB = ______
+Model index in use by the UE (port 9091, owner = rfsimulator) = 0
+Model name = rfsimu_channel_enB0
+Current noise_power_dB = -10dB
 ```
+
+<img width="2560" height="1504" alt="image" src="https://github.com/user-attachments/assets/8a43f7c7-e530-4580-ac4d-9b0944047819" />
+
+<img width="2554" height="1514" alt="image" src="https://github.com/user-attachments/assets/f0508df3-afe3-4cc2-b380-ac754e40087d" />
 
 Submit two screenshots: one of the gNB's `channelmod show current` output and
 one of the UE's. Both must show the `model owner` line.
@@ -285,6 +291,8 @@ Short answer: The same `channelmod_rfsimu.conf` defines both
 `rfsimu_channel_enB0` and `rfsimu_channel_ue0`, but only one model on each side is
 marked `owner: rfsimulator`. What does this tell you about how the channel
 models are applied to the uplink and downlink directions?
+
+- The channel models are applied at the receiving ends of each transmission direction. The gNB uses the rf_simu_channel_ue0 for uplink while UE uses rf_sim_channel_enB0 for downlink. This means that uplink and downlink channel conditions can be controlled independently by modifying the active model on each side
 
 Grading: Six fields, 6 points; two screenshots, 6 points; short answer, 3 points.
 
@@ -331,6 +339,8 @@ Then follow this schedule in Terminal E:
 
 **Save the iperf3 results summary from this run**; you will need it for Task 2.
 
+<img width="2560" height="1524" alt="image" src="https://github.com/user-attachments/assets/841f2d29-3708-48ba-99ae-f77acbbafbd9" />
+
 ## 8. Task 2: Good-Channel KPM Evidence — 20 points
 
 Analyze `lab8-artifacts/xapp-kpm-good.log`. Find a **UE-level** report containing
@@ -345,17 +355,22 @@ grep 'SINR' lab8-artifacts/ue.log | tail -1
 Record:
 
 ```text
-SINR in the UE log = ______ dB
-Peak DRB.UEThpDl received by KPM during this period = ______
-Corresponding RRU.PrbTotDl = ______
-Corresponding DRB.RlcSduDelayDl = ______
+SINR in the UE log = Not reported (explaination below)
+Peak DRB.UEThpDl received by KPM during this period = 13630.09 kbps
+Corresponding RRU.PrbTotDl = 35%
+Corresponding DRB.RlcSduDelayDl = 16995.87 us
 ```
 
 Submit two screenshots: the selected KPM report and the SINR line in the UE log.
 
+<img width="902" height="404" alt="image" src="https://github.com/user-attachments/assets/136c2b98-35c3-48ab-ab10-591259f0954c" />
+
+- Could not find SINR value, AI said - CSI-RS disabled; SINR not reported in UE log
+  
 Short answer: What channel quality would you expect from this SINR value? Is
 that expectation consistent with the throughput and PRB utilization reported
 by KPM?
+- A high SINR value would indicate good channel quality, allowing higher throughput with more efficient usage of resources. The measured donwlink throughput of 13.63 Mbps with a PRB utilisation of 35% is consistent with a good SINR
 
 Grading: Four fields, 6 points; two screenshots, 6 points; short answer, 8 points.
 
@@ -406,13 +421,15 @@ check the corresponding SINR in the UE log. Complete the table:
 | Metric | Good channel (Task 2) | Bad channel |
 |---|---|---|
 | `noise_power_dB` set via telnet | -60 | -5 |
-| SINR in the UE log | | |
-| Peak `DRB.UEThpDl` | | |
-| `RRU.PrbTotDl` | | |
-| `DRB.RlcSduDelayDl` | | |
+| SINR in the UE log | N/A | N/A |
+| Peak `DRB.UEThpDl` | 13630.09 | 7753.56 |
+| `RRU.PrbTotDl` | 35 | 60 |
+| `DRB.RlcSduDelayDl` | 16995.87 | 144507.21 |
 
 Submit a screenshot of a bad-channel KPM report and a screenshot of the
 bad-channel SINR in the UE log.
+
+<img width="1024" height="374" alt="image" src="https://github.com/user-attachments/assets/65e25147-5da4-44e1-b11f-55d2783ca308" />
 
 ### Shift in the MCS distribution — 16 points
 
@@ -433,11 +450,12 @@ grep "PDSCHMCSDist" lab8-artifacts/xapp-kpm-bad.log | tail -29
 Record:
 
 ```text
-Good channel: bin with the largest count (BinZ) = ______, approximate count = ______
-Bad channel: bin with the largest count (BinZ) = ______, approximate count = ______
+Good channel: bin with the largest count (BinZ) = N/A, approximate count = N/A
+Bad channel: bin with the largest count (BinZ) = N/A, approximate count = N/A
 In the bad-channel log, which bins have counts at least ten times those of the same bins in the good-channel log?
-List the bin numbers: ______
+List the bin numbers: N/A
 ```
+- Could not find the values. Might be an environment or version difference. Asked TA about it.
 
 Submit one screenshot highlighting the same low-MCS bin, or neighboring
 low-MCS bins, in both the good-channel and bad-channel results.
@@ -445,6 +463,7 @@ low-MCS bins, in both the good-channel and bad-channel results.
 Short answer: Did the bin with the largest count change under bad channel
 conditions? If it did not, what does that mean? Where should you look for the
 actual evidence of channel degradation?
+- I could not determine whether the largest bin changed as the MCS data was missing from my logs. Even if it did not change, it could be because the counts are cumulative. We should instead look for an increase in the counts of lower MCS bins, which would indicate poorer channel quality
 
 Grading: Comparison table, 14 points (2 points for each of the five bad-channel
 metric values, plus 4 points for the correct overall trend); MCS distribution
@@ -456,9 +475,9 @@ Using the peak `DRB.UEThpDl` and corresponding `RRU.PrbTotDl` recorded in Tasks 
 and 3, calculate the average data rate carried per 1% PRB utilization:
 
 ```text
-Good channel: DRB.UEThpDl ÷ RRU.PrbTotDl = ______ kbps per 1% PRB utilization
-Bad channel: DRB.UEThpDl ÷ RRU.PrbTotDl = ______ kbps per 1% PRB utilization
-Ratio (good ÷ bad) ≈ ______ times
+Good channel: DRB.UEThpDl ÷ RRU.PrbTotDl = 389.43 kbps per 1% PRB utilization
+Bad channel: DRB.UEThpDl ÷ RRU.PrbTotDl = 129.23 kbps per 1% PRB utilization
+Ratio (good ÷ bad) ≈ 3.01 times
 ```
 
 Short answers:
@@ -466,10 +485,13 @@ Short answers:
 1. What incorrect conclusion might someone draw by looking only at
    `RRU.PrbTotDl`, given that the good-channel and bad-channel values are
    actually very close?
+- Someone might assume that higher Prbtotd1 value might mean better network performance. However, the bad channel uses more more PRBs while achieveing lower throughput
 2. Which field or fields contain the evidence that distinguishes the two
    channel conditions?
+- DRB.UEThpDl and DRB.RlcSduDelayDl
 3. Which conclusion from Lab 7 is being demonstrated again here in a different
    situation?
+- A single measurement metric is not enough to determine network performance. Multiple metrics need to be analysed together to understand the network conditions
 
 Grading: Three calculation fields, 6 points; the three short answers are worth
 5, 4, and 5 points respectively, for a total of 14 points.
@@ -481,10 +503,10 @@ log entry, a numerical value, or command output.
 
 | Statement | Supported by this experiment? | Your evidence |
 |---|---|---|
-| Increasing `noise_power_dB` degrades the quality of the downlink signal received by the UE | | |
-| This experiment proves that a weaker signal in the real world will always cause exactly the same proportional drop in throughput | | |
-| `RRU.PrbTotDl` alone can determine whether channel quality is good or bad | | |
-| This AWGN channel model simulates real-world multipath fading | | |
+| Increasing `noise_power_dB` degrades the quality of the downlink signal received by the UE | Yes | When noise increased from -60 to -5 dB, throughput decreased from 13630.09 to 7753.56 kbps |
+| This experiment proves that a weaker signal in the real world will always cause exactly the same proportional drop in throughput | No | The 43.1% drop in throughput was measured under simulated conditions only |
+| `RRU.PrbTotDl` alone can determine whether channel quality is good or bad | No | PRB utilisation increased from 35% to 60%, but throughput decreased |
+| This AWGN channel model simulates real-world multipath fading | No | Channelmod show current showed AWGN, 1 tap and a maximum path delay of 0 |
 
 Short answer: Besides `noise_power_dB`, which parameter names appear in the
 help text for `channelmod modify`? Why were they not used in this experiment?
